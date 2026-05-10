@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lua de Mel — Luana & Theo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+:root{--gold:#C9A96E;--gold-light:#E8D5A3;--dark:#0D0D0D;--dark-2:#161616;--dark-3:#1E1E1E;--cream:#F5EFE3;--text:#E8E0D0;--muted:#8A8070;--accent:#7B9E87;--rose:#C97B8A}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+
+/* HERO */
+.hero{position:relative;height:100vh;min-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse at 20% 60%,rgba(30,42,20,.9) 0%,transparent 55%),
+  radial-gradient(ellipse at 80% 20%,rgba(20,20,40,.8) 0%,transparent 50%),
+  radial-gradient(ellipse at 50% 100%,rgba(201,169,110,.06) 0%,transparent 40%),
+  #0a0a0a}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,169,110,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(201,169,110,.025) 1px,transparent 1px);background-size:70px 70px}
+.hero-deco{position:absolute;inset:0;pointer-events:none}
+.hero-deco::before{content:'✦';position:absolute;top:15%;left:8%;font-size:1.2rem;color:rgba(201,169,110,.15);animation:float 6s ease-in-out infinite}
+.hero-deco::after{content:'✦';position:absolute;bottom:20%;right:10%;font-size:.8rem;color:rgba(201,169,110,.1);animation:float 8s ease-in-out infinite reverse}
+.hero-content{position:relative;z-index:2;padding:2rem;max-width:800px}
+.hero-names{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.5vw,1.4rem);font-weight:300;font-style:italic;color:var(--gold-light);letter-spacing:.15em;margin-bottom:1rem;opacity:0;animation:fadeUp .8s .1s forwards}
+.hero-eyebrow{font-size:.65rem;font-weight:500;letter-spacing:.5em;color:var(--gold);text-transform:uppercase;margin-bottom:1.2rem;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,6.5vw,5.5rem);font-weight:300;line-height:1.05;color:var(--cream);margin-bottom:1rem;opacity:0;animation:fadeUp .8s .5s forwards}
+.hero h1 em{font-style:italic;color:var(--gold-light)}
+.hero-sub{font-size:.9rem;color:var(--muted);font-weight:300;margin-bottom:.6rem;opacity:0;animation:fadeUp .8s .7s forwards}
+.hero-date{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);margin-bottom:2rem;opacity:0;animation:fadeUp .8s .8s forwards}
+.hero-pills{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp .8s .9s forwards}
+.pill{padding:.35rem .9rem;border:1px solid rgba(201,169,110,.3);border-radius:100px;font-size:.72rem;color:var(--gold);letter-spacing:.04em}
+.pill.climate{border-color:rgba(123,158,135,.4);color:var(--accent)}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);color:var(--muted);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;animation:pulse 2.5s infinite}
+
+/* CLIMATE ALERT BANNER */
+.climate-banner{background:linear-gradient(135deg,rgba(123,158,135,.1),rgba(201,169,110,.08));border:1px solid rgba(123,158,135,.3);border-radius:.75rem;padding:1.2rem 1.5rem;margin-bottom:2.5rem;display:flex;align-items:flex-start;gap:1rem}
+.climate-banner-icon{font-size:1.4rem;flex-shrink:0;margin-top:.1rem}
+.climate-banner-text{font-size:.8rem;color:var(--text);line-height:1.7}
+.climate-banner-text strong{color:var(--accent);display:block;margin-bottom:.3rem;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase}
+
+/* NAV */
+nav{background:rgba(13,13,13,.96);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,169,110,.12);position:sticky;top:0;z-index:100;padding:0 2rem}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--gold);white-space:nowrap;padding-right:2rem;border-right:1px solid rgba(201,169,110,.15);margin-right:1rem;font-style:italic}
+.nav-btn{padding:1.1rem 1.4rem;background:none;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;letter-spacing:.05em;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s}
+.nav-btn:hover{color:var(--text)}.nav-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* MAIN */
+main{max-width:1200px;margin:0 auto;padding:0 2rem}
+.section{padding:4.5rem 0}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.5rem;border-bottom:1px solid rgba(201,169,110,.12);padding-bottom:1.5rem}
+.section-label{font-size:.62rem;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:.5rem}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:300;color:var(--cream);line-height:1.1}
+.section-title em{font-style:italic;color:var(--gold-light)}
+.section-meta{text-align:right;color:var(--muted);font-size:.78rem;line-height:1.7}
+
+/* BUDGET BAR */
+.budget-overview{background:var(--dark-2);border:1px solid rgba(201,169,110,.18);border-radius:1rem;padding:1.8rem;margin-bottom:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.5rem}
+.budget-item{text-align:center}
+.budget-item-value{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--gold);font-weight:400}
+.budget-item-label{font-size:.68rem;color:var(--muted);letter-spacing:.08em;margin-top:.25rem;line-height:1.4}
+
+/* CARDS */
+.itinerary-grid{display:grid;gap:2rem}
+.itinerary-card{background:var(--dark-2);border:1px solid rgba(201,169,110,.1);border-radius:1.2rem;overflow:hidden;transition:border-color .3s}
+.itinerary-card:hover{border-color:rgba(201,169,110,.35)}
+.card-header{padding:1.8rem 2rem 1.5rem;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.04);gap:1rem}
+.badge-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem}
+.card-badge{display:inline-flex;align-items:center;padding:.28rem .75rem;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.28);border-radius:100px;font-size:.67rem;color:var(--gold);letter-spacing:.07em}
+.card-badge.climate-badge{background:rgba(123,158,135,.1);border-color:rgba(123,158,135,.35);color:var(--accent)}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;color:var(--cream);margin-bottom:.4rem;line-height:1.15}
+.card-subtitle{color:var(--muted);font-size:.82rem;line-height:1.5}
+.card-price{text-align:right;flex-shrink:0}
+.price-value{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--gold);display:block}
+.price-label{font-size:.62rem;color:var(--muted);letter-spacing:.08em}
+.card-body{padding:1.4rem 2rem}
+.route-timeline{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin-bottom:1.3rem}
+.route-stop{display:flex;flex-direction:column;align-items:center;text-align:center}
+.stop-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-bottom:.35rem}
+.stop-name{font-size:.72rem;color:var(--text);font-weight:500}
+.stop-days{font-size:.62rem;color:var(--muted);margin-top:.15rem}
+.route-line{flex:1;min-width:16px;height:1px;background:linear-gradient(90deg,var(--gold),rgba(201,169,110,.2));margin:-.75rem .4rem 0}
+.tags-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.3rem}
+.tag{padding:.22rem .65rem;background:rgba(123,158,135,.1);border:1px solid rgba(123,158,135,.22);border-radius:100px;font-size:.68rem;color:var(--accent)}
+.expand-btn{width:100%;padding:.85rem;background:none;border:1px solid rgba(201,169,110,.18);border-radius:.5rem;color:var(--gold);font-family:'DM Sans',sans-serif;font-size:.76rem;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;transition:all .2s}
+.expand-btn:hover{background:rgba(201,169,110,.07);border-color:rgba(201,169,110,.45)}
+.expanded-content{display:none;padding:1.5rem 2rem 2rem;border-top:1px solid rgba(255,255,255,.04)}
+.expanded-content.open{display:block}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem;margin-top:.8rem}
+.exp-box{background:var(--dark-3);border-radius:.75rem;padding:1.2rem}
+.exp-box-title{font-size:.62rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.exp-box-title::after{content:'';flex:1;height:1px;background:rgba(201,169,110,.18)}
+.hotel-item{margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.hotel-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.hotel-name{font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--cream);margin-bottom:.18rem}
+.hotel-city{font-size:.67rem;color:var(--gold);margin-bottom:.28rem}
+.hotel-desc{font-size:.76rem;color:var(--muted);line-height:1.5;margin-bottom:.35rem}
+.hotel-price-tag{font-size:.7rem;color:var(--accent)}
+.activity-item{display:flex;gap:.7rem;margin-bottom:.85rem;align-items:flex-start}
+.activity-icon{font-size:.95rem;flex-shrink:0;margin-top:.05rem}
+.activity-text{font-size:.78rem;color:var(--muted);line-height:1.45}
+.activity-text strong{color:var(--text);display:block;margin-bottom:.08rem;font-size:.8rem}
+
+/* GRID PAGES */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.info-card{background:var(--dark-2);border:1px solid rgba(201,169,110,.09);border-radius:1rem;padding:1.4rem;transition:border-color .3s}
+.info-card:hover{border-color:rgba(201,169,110,.28)}
+.info-emoji{font-size:1.8rem;margin-bottom:.9rem}
+.info-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--cream);margin-bottom:.4rem}
+.info-sub{font-size:.62rem;color:var(--gold);letter-spacing:.13em;text-transform:uppercase;margin-bottom:.65rem}
+.info-desc{font-size:.76rem;color:var(--muted);line-height:1.5}
+
+/* TIPS */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.tip-card{background:var(--dark-2);border-radius:1rem;padding:1.4rem;border-left:3px solid var(--gold)}
+.tip-icon{font-size:1.4rem;margin-bottom:.65rem}
+.tip-title{font-size:.87rem;color:var(--cream);font-weight:500;margin-bottom:.45rem}
+.tip-text{font-size:.77rem;color:var(--muted);line-height:1.5}
+
+/* CLIMATE TABLE */
+.climate-table{background:var(--dark-2);border-radius:1rem;overflow:hidden;border:1px solid rgba(201,169,110,.1)}
+.ct-row{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr 1fr;gap:0;padding:.9rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.04);align-items:center}
+.ct-row:last-child{border-bottom:none}
+.ct-row.hdr{background:rgba(201,169,110,.06);border-bottom:1px solid rgba(201,169,110,.15)}
+.ct-cell{font-size:.74rem;color:var(--muted)}
+.ct-row.hdr .ct-cell{font-size:.62rem;color:var(--gold);letter-spacing:.13em;text-transform:uppercase}
+.ct-good{color:#7B9E87;font-size:.74rem;font-weight:500}
+.ct-ok{color:#C9A96E;font-size:.74rem}
+.ct-bad{color:#c97070;font-size:.74rem}
+.ct-dest{font-size:.8rem;color:var(--text);font-weight:500}
+
+/* REMOVED CARD */
+.removed-card{background:rgba(201,112,112,.04);border:1px solid rgba(201,112,112,.15);border-radius:.75rem;padding:1.1rem 1.4rem;margin-bottom:.75rem;display:flex;gap:.9rem;align-items:flex-start}
+.removed-icon{font-size:1rem;flex-shrink:0;margin-top:.1rem}
+.removed-text{font-size:.78rem;color:var(--muted);line-height:1.5}
+.removed-text strong{color:#c9a0a0;display:block;margin-bottom:.15rem}
+
+/* FOOTER */
+footer{text-align:center;padding:4rem 2rem;border-top:1px solid rgba(201,169,110,.08);margin-top:4rem}
+.footer-names{font-family:'Cormorant Garamond',serif;font-size:2rem;font-style:italic;color:var(--gold);margin-bottom:.6rem}
+.footer-text{font-size:.78rem;color:var(--muted);line-height:1.8}
+.heart{color:var(--rose)}
+
+.tab-section{display:none}.tab-section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(max-width:700px){.exp-grid{grid-template-columns:1fr}.section-header{flex-direction:column;align-items:flex-start;gap:1rem}.card-header{flex-direction:column}.ct-row{grid-template-columns:1fr 1fr;gap:.5rem}.ct-row.hdr .ct-cell:nth-child(n+3){display:none}.ct-cell:nth-child(n+3){display:none}}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-deco"></div>
+  <div class="hero-content">
+    <div class="hero-names">Luana &amp; Theo</div>
+    <p class="hero-eyebrow">✦ Curadoria Exclusiva de Lua de Mel ✦</p>
+    <h1>Ásia<br><em>nos dias mais felizes</em><br>das suas vidas</h1>
+    <p class="hero-sub">Apenas destinos onde abril/maio é a melhor época do ano</p>
+    <div class="hero-date">19 de Abril — 8 de Maio de 2027 · GRU · 20 dias</div>
+    <div class="hero-pills">
+      <span class="pill climate">🌤 Clima perfeito garantido</span>
+      <span class="pill">🏯 Cultura</span>
+      <span class="pill">🍜 Gastronomia</span>
+      <span class="pill">🏖 Praia</span>
+      <span class="pill">💎 Hidden Gems</span>
+      <span class="pill">✦ Luxo inteligente</span>
+    </div>
+  </div>
+  <div class="scroll-hint">↓ explorar</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">L &amp; T</div>
+    <button class="nav-btn active" onclick="showTab('roteiros',this)">Roteiros</button>
+    <button class="nav-btn" onclick="showTab('hoteis',this)">Hotéis</button>
+    <button class="nav-btn" onclick="showTab('gastronomia',this)">Gastronomia</button>
+    <button class="nav-btn" onclick="showTab('clima',this)">Clima Detalhado</button>
+    <button class="nav-btn" onclick="showTab('dicas',this)">Dicas Expert</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════ ROTEIROS ═══════════════════════════════════ -->
+<div class="tab-section active" id="tab-roteiros">
+<div class="section">
+
+  <div class="section-header">
+    <div>
+      <div class="section-label">Para Luana &amp; Theo · Partida 19 Abr 2027</div>
+      <div class="section-title">Quatro roteiros onde<br>abril é <em>perfeito</em></div>
+    </div>
+    <div class="section-meta">Todos filtrados<br>por clima ideal<br>em abril/maio</div>
+  </div>
+
+  <div class="climate-banner">
+    <div class="climate-banner-icon">🌤</div>
+    <div class="climate-banner-text">
+      <strong>Critério de seleção climática — 19 Abr a 8 Mai</strong>
+      Todos os roteiros abaixo foram selecionados porque abril/maio é genuinamente a melhor época do ano para esses destinos — não apenas "aceitável". Sri Lanka, Maldivas, norte do Vietnã, norte da Tailândia e Myanmar foram excluídos por monções ou calor extremo neste período.
+    </div>
+  </div>
+
+  <div class="budget-overview">
+    <div class="budget-item"><div class="budget-item-value">19 Abr</div><div class="budget-item-label">Partida de Guarulhos</div></div>
+    <div class="budget-item"><div class="budget-item-value">8 Mai</div><div class="budget-item-label">Retorno ao Brasil</div></div>
+    <div class="budget-item"><div class="budget-item-value">20 dias</div><div class="budget-item-label">Duração total</div></div>
+    <div class="budget-item"><div class="budget-item-value">R$ 100k</div><div class="budget-item-label">Orçamento máximo para 2</div></div>
+  </div>
+
+  <div class="itinerary-grid">
+
+    <!-- ── ROTEIRO 1: JAPÃO + BALI ── -->
+    <div class="itinerary-card">
+      <div class="card-header">
+        <div>
+          <div class="badge-row">
+            <span class="card-badge">⭐ Recomendação nº1 para L&amp;T</span>
+            <span class="card-badge climate-badge">🌸 Clima perfeito em abril</span>
+          </div>
+          <div class="card-title">Japão + Bali</div>
+          <div class="card-subtitle">O roteiro mais completo para vocês: sakura tardio, templos, gastronomia épica e descanso balinês. Abril é literalmente a melhor época dos dois destinos ao mesmo tempo.</div>
+        </div>
+        <div class="card-price"><span class="price-value">~R$ 90–97k</span><span class="price-label">para Luana &amp; Theo</span></div>
+      </div>
+      <div class="card-body">
+        <div class="route-timeline">
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">19 abr</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Tóquio</div><div class="stop-days">4 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Hakone</div><div class="stop-days">2 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Quioto</div><div class="stop-days">3 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Ubud</div><div class="stop-days">5 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Seminyak</div><div class="stop-days">3 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">8 mai</div></div>
+        </div>
+        <div class="tags-row">
+          <span class="tag">🌸 Sakura tardio + hanafubuki</span>
+          <span class="tag">♨️ Onsen privativo c/ vista do Fuji</span>
+          <span class="tag">🏯 Quioto histórico</span>
+          <span class="tag">🍣 Gastronomia Michelin</span>
+          <span class="tag">🌿 Descanso em Bali</span>
+          <span class="tag">🏖 Praia em Seminyak</span>
+        </div>
+        <button class="expand-btn" onclick="toggleExpand(this)">Ver hotéis, passeios e clima detalhado ↓</button>
+      </div>
+      <div class="expanded-content">
+        <div style="background:rgba(123,158,135,.08);border:1px solid rgba(123,158,135,.25);border-radius:.6rem;padding:.9rem 1rem;margin-bottom:1rem;font-size:.78rem;color:var(--text);line-height:1.7;">
+          🌤 <strong style="color:var(--accent)">Clima em abril/maio:</strong> Japão: 18–24°C, seco, céu azul — primavera perfeita. Sakura tardio nas montanhas de Arashiyama e Hakone, hanafubuki (chuva de pétalas) nos parques. Bali: início da estação seca — praticamente sem chuva, 26–30°C, umidade baixa. A janela ideal para os dois juntos só existe de mid-abril a maio.
+        </div>
+        <div class="exp-grid">
+          <div class="exp-box">
+            <div class="exp-box-title">Hotéis para L&amp;T</div>
+            <div class="hotel-item">
+              <div class="hotel-city">🗼 Tóquio · 4 noites</div>
+              <div class="hotel-name">Park Hyatt Tokyo</div>
+              <div class="hotel-desc">O hotel do Lost in Translation. Shinjuku, 39º andar. Vista do Monte Fuji nas manhãs claras de abril. Spa de classe mundial, bar panorâmico. Ícone absoluto.</div>
+              <div class="hotel-price-tag">~R$ 1.900–2.500/noite → 4 noites ≈ R$ 8.8k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🗻 Hakone · 2 noites</div>
+              <div class="hotel-name">Gora Kadan Ryokan</div>
+              <div class="hotel-desc">O melhor ryokan do Japão. Onsen privativo em cada suíte, kaiseki de 12 tempos de primavera, jardim de bambu. Vista do Fuji nevado ao amanhecer de abril. Inesquecível.</div>
+              <div class="hotel-price-tag">~R$ 3.200–4.500/noite (full board) → 2 noites ≈ R$ 7.7k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌸 Quioto · 3 noites</div>
+              <div class="hotel-name">Roku Kyoto (LXR Hotels)</div>
+              <div class="hotel-desc">Sopé das montanhas de Arashiyama. Onsen privativo, jardim japonês, sakura tardio nas árvores ao redor. Um dos mais difíceis de reservar — comece 6 meses antes.</div>
+              <div class="hotel-price-tag">~R$ 2.300–2.900/noite → 3 noites ≈ R$ 7.8k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌿 Ubud, Bali · 5 noites</div>
+              <div class="hotel-name">COMO Uma Ubud</div>
+              <div class="hotel-desc">Villas na borda de penhasco, piscina infinita sobre o vale do rio Ayung. Culinária balinesa autêntica. Um dos mais belos resorts da Ásia — e em abril a vegetação está exuberante.</div>
+              <div class="hotel-price-tag">~R$ 2.100–2.700/noite → 5 noites ≈ R$ 12k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🏖 Seminyak, Bali · 3 noites</div>
+              <div class="hotel-name">The Layar Private Villas</div>
+              <div class="hotel-desc">Villa privativa com piscina infinita exclusiva, staff 24h, garden tropical. Em abril na estação seca, as noites na piscina externa são simplesmente perfeitas.</div>
+              <div class="hotel-price-tag">~R$ 1.700–2.300/noite → 3 noites ≈ R$ 6k</div>
+            </div>
+          </div>
+          <div class="exp-box">
+            <div class="exp-box-title">Passeios para L&amp;T</div>
+            <div class="activity-item"><div class="activity-icon">🌸</div><div class="activity-text"><strong>Hanami no Shinjuku Gyoen ao amanhecer, Tóquio</strong>Piquenique de sakura tardio no mais belo parque de Tóquio. Com bento box gourmet e sake quente. Flores caindo lentamente sobre vocês dois.</div></div>
+            <div class="activity-item"><div class="activity-icon">🍱</div><div class="activity-text"><strong>Omakase íntimo em Tóquio</strong>Balcão para 8 pessoas, 12 tempos de sushi de primavera com o chef. Reserve com 60 dias de antecedência. Uma das experiências gastronômicas mais memoráveis do mundo.</div></div>
+            <div class="activity-item"><div class="activity-icon">🗻</div><div class="activity-text"><strong>Onsen privativo ao amanhecer, Hakone</strong>Mergulhados em água termal a 41°C com vista do Fuji coberto de neve rosada pela luz da manhã. Uma das imagens mais icônicas do Japão — e vocês vão viver.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌲</div><div class="activity-text"><strong>Arashiyama às 5h30, Quioto</strong>Floresta de bambu antes dos turistas. Hanafubuki (chuva de pétalas) no canal de Oi. O sakura tardio nas montanhas dura até final de abril — vocês chegam no timing certo.</div></div>
+            <div class="activity-item"><div class="activity-icon">🍵</div><div class="activity-text"><strong>Cerimônia do Chá privativa, Higashiyama</strong>Casa de chá do século XVII. Mestre de cerimônia, kimono opcional. ~R$ 650 para dois. Uma hora de pura contemplação.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌾</div><div class="activity-text"><strong>Terraços de arroz de Tegallalang ao amanhecer, Ubud</strong>Com café balinês servido na beira do campo. Em abril, o verde é absoluto — recém irrigado. A foto mais verde das vidas de vocês.</div></div>
+            <div class="activity-item"><div class="activity-icon">🛕</div><div class="activity-text"><strong>Purificação Melukat, Pura Tirta Empul</strong>Ritual sagrado nas fontes naturais. Em abril ainda é temporada de cerimônias balinesas — alta chance de presenciar festivais locais.</div></div>
+            <div class="activity-item"><div class="activity-icon">🚤</div><div class="activity-text"><strong>Day boat privativo para Nusa Penida</strong>Crystal Bay + Kelingking Beach. Em abril, visibilidade máxima do mar, peixes-lua (Mola mola) possíveis. Praia quasi deserta às 8h da manhã.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROTEIRO 2: INDONÉSIA TOTAL ── -->
+    <div class="itinerary-card">
+      <div class="card-header">
+        <div>
+          <div class="badge-row">
+            <span class="card-badge">🦎 Indonésia Profunda</span>
+            <span class="card-badge climate-badge">🌤 Abril = melhor época em TODOS os destinos</span>
+          </div>
+          <div class="card-title">Indonésia Total</div>
+          <div class="card-subtitle">Bali · Lombok · Komodo · Raja Ampat — o arquipélago mais extraordinário da Terra. Abril é o pico da estação seca no Pacífico Oeste: Raja Ampat em condições absolutamente perfeitas.</div>
+        </div>
+        <div class="card-price"><span class="price-value">~R$ 92–100k</span><span class="price-label">para Luana &amp; Theo</span></div>
+      </div>
+      <div class="card-body">
+        <div class="route-timeline">
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">19 abr</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Ubud/Bali</div><div class="stop-days">4 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Lombok</div><div class="stop-days">2 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Komodo</div><div class="stop-days">2 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Makassar</div><div class="stop-days">1 noite</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Raja Ampat</div><div class="stop-days">7 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">8 mai</div></div>
+        </div>
+        <div class="tags-row">
+          <span class="tag">🦎 Dragões de Komodo</span>
+          <span class="tag">🐠 Melhor mergulho do planeta</span>
+          <span class="tag">🏝 Praias cor-de-rosa</span>
+          <span class="tag">🐦 Aves do Paraíso</span>
+          <span class="tag">🌊 Raja Ampat virgem</span>
+          <span class="tag">🌿 Ubud espiritual</span>
+        </div>
+        <button class="expand-btn" onclick="toggleExpand(this)">Ver hotéis, passeios e clima detalhado ↓</button>
+      </div>
+      <div class="expanded-content">
+        <div style="background:rgba(123,158,135,.08);border:1px solid rgba(123,158,135,.25);border-radius:.6rem;padding:.9rem 1rem;margin-bottom:1rem;font-size:.78rem;color:var(--text);line-height:1.7;">
+          🌤 <strong style="color:var(--accent)">Clima em abril/maio:</strong> Bali: início da estação seca — ótimo. Lombok e Komodo: estação seca plena — visibilidade máxima na água, trilhas secas, dragões ativos. <strong>Raja Ampat: MELHOR ÉPOCA ABSOLUTA</strong> — a estação seca do Pacífico Oeste garante mar calmo, visibilidade de 30m+, zero ondas, temperatura da água a 28°C. Não existe janela melhor.
+        </div>
+        <div class="exp-grid">
+          <div class="exp-box">
+            <div class="exp-box-title">Hotéis para L&amp;T</div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌿 Ubud, Bali · 4 noites</div>
+              <div class="hotel-name">Komaneka at Bisma</div>
+              <div class="hotel-desc">Villas suspensas sobre a ravina de Ubud. Menos conhecido que o COMO, preço mais acessível, qualidade igual. Piscina privativa + jardim tropical. Vista absoluta da floresta.</div>
+              <div class="hotel-price-tag">~R$ 1.600–2.100/noite → 4 noites ≈ R$ 7.4k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🏖 Lombok · 2 noites</div>
+              <div class="hotel-name">Jeeva Beloam Beach Camp</div>
+              <div class="hotel-desc">Hidden gem supremo. Tendas de luxo na praia mais deserta de Lombok (Tanjung Ringgit). Acesso só de barco. A Maldivas da Indonésia sem o preço — coral intacto em frente ao bangalô.</div>
+              <div class="hotel-price-tag">~R$ 1.100–1.500/noite → 2 noites ≈ R$ 2.6k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🦎 Labuan Bajo / Komodo · 2 noites</div>
+              <div class="hotel-name">Ayana Komodo Resort</div>
+              <div class="hotel-desc">O único resort sofisticado próximo ao arquipélago de Komodo. Bangalôs sobre o mar, snorkel direto da varanda, vista para ilhas selvagens ao amanhecer. Completamente único.</div>
+              <div class="hotel-price-tag">~R$ 1.900–2.500/noite → 2 noites ≈ R$ 4.4k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">✈️ Makassar · 1 noite (conexão)</div>
+              <div class="hotel-name">Aryaduta Makassar</div>
+              <div class="hotel-desc">Hotel de trânsito para a conexão Labuan Bajo → Makassar → Sorong. Confortável, bem localizado, sem pretensões. A noite passa rápido — amanhã é Raja Ampat.</div>
+              <div class="hotel-price-tag">~R$ 400–600/noite → 1 noite ≈ R$ 0.5k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🐠 Raja Ampat · 7 noites</div>
+              <div class="hotel-name">Papua Paradise Eco Resort</div>
+              <div class="hotel-desc">Bangalôs sobre o mar em ilha particular. O recife mais biodiverso da Terra direto do píer. All-inclusive, energia solar. Em abril, a visibilidade é de 30m+ e o mar é espelho. Experiência de vida — literalmente o melhor mergulho e snorkel do planeta nesta época.</div>
+              <div class="hotel-price-tag">~R$ 2.400–3.200/noite all-inclusive → 7 noites ≈ R$ 19.6k</div>
+            </div>
+          </div>
+          <div class="exp-box">
+            <div class="exp-box-title">Passeios para L&amp;T</div>
+            <div class="activity-item"><div class="activity-icon">🛕</div><div class="activity-text"><strong>Cerimônia do amanhecer em Pura Tirta Empul, Bali</strong>Ritual de purificação nas fontes sagradas. Em abril, alta temporada de cerimônias balinesas — real chance de presenciar procissões e oferendas. O início perfeito da jornada.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌋</div><div class="activity-text"><strong>Trekking ao Rinjani ao amanhecer, Lombok</strong>Vista da cratera com lago turquesa emeralda. Não é necessário subir ao cume — a borda já é de outro mundo. Em abril, céu sem nuvens e visibilidade absoluta.</div></div>
+            <div class="activity-item"><div class="activity-icon">🏄</div><div class="activity-text"><strong>Surf em Desert Point, Lombok</strong>Uma das ondas mais perfeitas do mundo, quase desconhecida. Acesso de barco. Coral e onda tubular. Em abril, condições impecáveis — vento offshore e mar limpo.</div></div>
+            <div class="activity-item"><div class="activity-icon">🦎</div><div class="activity-text"><strong>Trilha com Dragões de Komodo</strong>Os maiores lagartos do mundo — 3m, 70kg, venenosos. Tour com ranger pelo Parque Nacional UNESCO. Em abril (estação seca), os dragões estão mais ativos e visíveis.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌅</div><div class="activity-text"><strong>Pink Beach ao amanhecer, Komodo</strong>Uma das 7 praias de areia rosa do mundo. Snorkel com tartarugas, raias e tubarões de recife. Em abril a água é um cristal — visibilidade de 20m+ a partir da areia.</div></div>
+            <div class="activity-item"><div class="activity-icon">🐠</div><div class="activity-text"><strong>Mergulho diário em Raja Ampat</strong>1.508 espécies de peixes, 537 de corais — a biodiversidade marinha mais alta já documentada na Terra. Tubarões de pontas brancas, mantas gigantes, tubarões-baleia (possíveis em abril). Cada mergulho é diferente.</div></div>
+            <div class="activity-item"><div class="activity-icon">🐦</div><div class="activity-text"><strong>Aves do Paraíso ao amanhecer, Raja Ampat</strong>A dança de acasalamento das Cenderawasih — um dos espetáculos naturais mais raros e emocionantes do mundo. Tour de 4h com guia local às 4h30. Impossível de esquecer.</div></div>
+            <div class="activity-item"><div class="activity-icon">🛶</div><div class="activity-text"><strong>Kayak entre os Cogumelos de Wayag</strong>As formações rochosas de Wayag — a foto mais famosa de Raja Ampat. De kayak em silêncio absoluto, água translúcida a 28°C. Nenhum outro barco à vista.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROTEIRO 3: JAPÃO + TAILÂNDIA SUL ── -->
+    <div class="itinerary-card">
+      <div class="card-header">
+        <div>
+          <div class="badge-row">
+            <span class="card-badge">🗾 Japão + Ilha Secreta</span>
+            <span class="card-badge climate-badge">🌤 Sul da Tailândia ok em abril</span>
+          </div>
+          <div class="card-title">Japão + Koh Yao Noi</div>
+          <div class="card-subtitle">Cultura profunda no Japão de sakura + descanso absoluto na ilha mais secreta da Tailândia. Atenção: sul da Tailândia em abril tem calor intenso (33–36°C), mas o clima é seco e o mar está calmo — perfeito para quem ama praia e ilha.</div>
+        </div>
+        <div class="card-price"><span class="price-value">~R$ 82–92k</span><span class="price-label">para Luana &amp; Theo</span></div>
+      </div>
+      <div class="card-body">
+        <div class="route-timeline">
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">19 abr</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Tóquio</div><div class="stop-days">4 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Quioto</div><div class="stop-days">3 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Osaka</div><div class="stop-days">1 noite</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Bangkok</div><div class="stop-days">1 noite</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Koh Yao Noi</div><div class="stop-days">7 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">8 mai</div></div>
+        </div>
+        <div class="tags-row">
+          <span class="tag">🌸 Sakura</span>
+          <span class="tag">🏯 Quioto histórico</span>
+          <span class="tag">🍜 Osaka gastronômica</span>
+          <span class="tag">🏝 Ilha secreta tailandesa</span>
+          <span class="tag">🚤 Phang Nga Bay</span>
+          <span class="tag">💰 Melhor custo-benefício</span>
+        </div>
+        <button class="expand-btn" onclick="toggleExpand(this)">Ver hotéis, passeios e clima detalhado ↓</button>
+      </div>
+      <div class="expanded-content">
+        <div style="background:rgba(201,169,110,.07);border:1px solid rgba(201,169,110,.2);border-radius:.6rem;padding:.9rem 1rem;margin-bottom:1rem;font-size:.78rem;color:var(--text);line-height:1.7;">
+          🌤 <strong style="color:var(--gold)">Clima em abril/maio:</strong> Japão: primavera perfeita (18–24°C, seco). Tailândia Sul (Koh Yao Noi): <strong>importante saber</strong> — abril é quente (34–37°C) e a monção do sudoeste começa a se aproximar em maio. Koh Yao Noi fica entre Phuket e Krabi e é protegida da monção até meados de maio — dentro da janela de vocês. O calor é compensado pelo resort com piscina privativa e sombra. Não é a melhor época da Tailândia, mas funciona bem para quem vai descansar em resort.
+        </div>
+        <div class="exp-grid">
+          <div class="exp-box">
+            <div class="exp-box-title">Hotéis para L&amp;T</div>
+            <div class="hotel-item">
+              <div class="hotel-city">🗼 Tóquio · 4 noites</div>
+              <div class="hotel-name">Park Hyatt Tokyo</div>
+              <div class="hotel-desc">Shinjuku, 39º andar, vista do Monte Fuji. O hotel mais icônico do Japão moderno. Spa, piscina coberta no topo. A começar a lua de mel aqui é impossível não se apaixonar pela cidade.</div>
+              <div class="hotel-price-tag">~R$ 1.900–2.500/noite → 4 noites ≈ R$ 8.8k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌸 Quioto · 3 noites</div>
+              <div class="hotel-name">Roku Kyoto (LXR Hotels)</div>
+              <div class="hotel-desc">Arashiyama, onsen privativo, jardim japonês. Sakura tardio garantido em fins de abril nas montanhas ao redor. O mais pedido por casais do mundo inteiro — reserve já.</div>
+              <div class="hotel-price-tag">~R$ 2.300–2.900/noite → 3 noites ≈ R$ 7.8k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🍜 Osaka · 1 noite (trânsito gastronômico)</div>
+              <div class="hotel-name">The St. Regis Osaka</div>
+              <div class="hotel-desc">Uma noite em Osaka vale a pena só pela gastronomia. Dotonbori, takoyaki, ramen, kushikatsu. O St. Regis fica no centro — jantar e retorno a pé ao hotel.</div>
+              <div class="hotel-price-tag">~R$ 1.500–1.900/noite → 1 noite ≈ R$ 1.7k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌃 Bangkok · 1 noite (conexão)</div>
+              <div class="hotel-name">Capella Bangkok</div>
+              <div class="hotel-desc">Uma noite de conexão no melhor hotel do Chao Phraya. Jantar à beira do rio com vista dos templos iluminados. Amanhã é a ilha.</div>
+              <div class="hotel-price-tag">~R$ 1.900–2.400/noite → 1 noite ≈ R$ 2.2k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🏝 Koh Yao Noi · 7 noites</div>
+              <div class="hotel-name">Six Senses Yao Noi</div>
+              <div class="hotel-desc">A ilha menos turística entre Phuket e Krabi. Villa com piscina privativa, vista das pedras calcárias de Phang Nga Bay. Cada pôr do sol é uma pintura diferente. Sustentabilidade real, culinária tailandesa autêntica, spa extraordinário.</div>
+              <div class="hotel-price-tag">~R$ 3.100–4.200/noite → 7 noites ≈ R$ 25.6k</div>
+            </div>
+          </div>
+          <div class="exp-box">
+            <div class="exp-box-title">Passeios para L&amp;T</div>
+            <div class="activity-item"><div class="activity-icon">🌸</div><div class="activity-text"><strong>Hanami tardio no Maruyama Park, Quioto</strong>O sakura de montanha dura até final de abril. No parque Maruyama, a cerejeira chorão iluminada à noite é uma das imagens mais bonitas do Japão.</div></div>
+            <div class="activity-item"><div class="activity-icon">🦊</div><div class="activity-text"><strong>Fushimi Inari ao amanhecer</strong>Os 10.000 portões torii em luz de manhã. Subida ao cume com vista panorâmica de Quioto. Em abril, névoa e luz filtrada pela vegetação nova — irreal.</div></div>
+            <div class="activity-item"><div class="activity-icon">🎭</div><div class="activity-text"><strong>Espetáculo Kabuki no Minamiza, Quioto</strong>Teatro tradicional milenar. Figurino e maquiagem elaboradíssimos. Em abril há programação especial de primavera (Miyako Odori) — experiência única.</div></div>
+            <div class="activity-item"><div class="activity-icon">🥟</div><div class="activity-text"><strong>Dotonbori gastronômico à noite, Osaka</strong>Uma noite inteira de comida: takoyaki, kushikatsu, ramen às 23h, doce mochi no café da manhã seguinte. Osaka é a capital gastronômica do Japão — sem discussão.</div></div>
+            <div class="activity-item"><div class="activity-icon">🚤</div><div class="activity-text"><strong>Longtail privativo por Phang Nga Bay</strong>Grutas de calcário, lagoas escondidas, James Bond Island. Saindo às 7h (antes dos grupos de turismo), a baía ainda pertence a vocês.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌅</div><div class="activity-text"><strong>Pôr do sol diário da villa, Koh Yao Noi</strong>As pedras calcárias de Phang Nga ficam laranja, depois roxas, depois desaparecem no mar. Com champanhe na piscina privativa. 7 noites, 7 pôr do sol impossíveis.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROTEIRO 4: BALI + SINGAPURA ── -->
+    <div class="itinerary-card">
+      <div class="card-header">
+        <div>
+          <div class="badge-row">
+            <span class="card-badge">🌆 Metrópole + Ilha dos Deuses</span>
+            <span class="card-badge climate-badge">🌤 Ambos perfeitos em abril</span>
+          </div>
+          <div class="card-title">Singapura + Bali Completo</div>
+          <div class="card-subtitle">A cidade mais eficiente e gastronômica da Ásia + Bali com tempo de sobra para explorar além de Ubud. Roteiro que equilibra energia urbana com descanso profundo — e o orçamento mais favorável dos quatro.</div>
+        </div>
+        <div class="card-price"><span class="price-value">~R$ 78–88k</span><span class="price-label">para Luana &amp; Theo</span></div>
+      </div>
+      <div class="card-body">
+        <div class="route-timeline">
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">19 abr</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Singapura</div><div class="stop-days">3 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Ubud</div><div class="stop-days">5 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Amed/Lovina</div><div class="stop-days">2 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">Seminyak</div><div class="stop-days">6 noites</div></div>
+          <div class="route-line"></div>
+          <div class="route-stop"><div class="stop-dot"></div><div class="stop-name">GRU</div><div class="stop-days">8 mai</div></div>
+        </div>
+        <div class="tags-row">
+          <span class="tag">🌆 Singapura futurista</span>
+          <span class="tag">🍴 Hawker Centers Michelin</span>
+          <span class="tag">🌿 Bali com profundidade</span>
+          <span class="tag">🤿 Mergulho em Amed</span>
+          <span class="tag">🏖 Seminyak 6 noites</span>
+          <span class="tag">💰 Maior margem no orçamento</span>
+        </div>
+        <button class="expand-btn" onclick="toggleExpand(this)">Ver hotéis, passeios e clima detalhado ↓</button>
+      </div>
+      <div class="expanded-content">
+        <div style="background:rgba(123,158,135,.08);border:1px solid rgba(123,158,135,.25);border-radius:.6rem;padding:.9rem 1rem;margin-bottom:1rem;font-size:.78rem;color:var(--text);line-height:1.7;">
+          🌤 <strong style="color:var(--accent)">Clima em abril/maio:</strong> Singapura: sem estação chuvosa definida — chuvas curtas e quentes que passam em 20 min. 30–32°C, nunca prejudica passeios. Bali (todo o roteiro): excelente — início da estação seca. Ubud 24–28°C (montanhas, mais fresco). Seminyak: 28–32°C, seco, mar calmo. Amed (costa leste): totalmente na sombra da chuva — estação seca quase plena. Em abril, Bali está em seu melhor momento.
+        </div>
+        <div class="exp-grid">
+          <div class="exp-box">
+            <div class="exp-box-title">Hotéis para L&amp;T</div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌆 Singapura · 3 noites</div>
+              <div class="hotel-name">Raffles Singapore</div>
+              <div class="hotel-desc">O hotel mais icônico da Ásia, inaugurado em 1887. Apenas suítes (não há quartos). Jardins coloniais imensos, Long Bar com Singapore Sling original, piscina escondida no jardim. Um must absoluto — entrar pela primeira vez no lobby dá arrepios.</div>
+              <div class="hotel-price-tag">~R$ 2.900–3.900/noite → 3 noites ≈ R$ 10.2k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🌿 Ubud, Bali · 5 noites</div>
+              <div class="hotel-name">Mandapa, a Ritz-Carlton Reserve</div>
+              <div class="hotel-desc">Uma das 6 Ritz-Carlton Reserves do mundo inteiro. Villa à beira do Rio Ayung no meio da floresta sagrada. Experiências culturais imersivas incluídas (cooking class, cerimônias, trilhas guiadas). O mais elogiado pelos hóspedes em toda a Ásia.</div>
+              <div class="hotel-price-tag">~R$ 2.900–3.900/noite → 5 noites ≈ R$ 16.5k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🤿 Amed, Bali (costa leste) · 2 noites</div>
+              <div class="hotel-name">Shadows of Light Amed</div>
+              <div class="hotel-desc">Boutique resort escondido na costa nordeste de Bali — o lado menos visitado. Mergulho e snorkel direto da praia de pedra preta vulcânica. USAT Liberty Wreck (naufrágio da 2ª Guerra) a 30m da praia. Vista do vulcão Agung ao nascer do sol.</div>
+              <div class="hotel-price-tag">~R$ 700–1.000/noite → 2 noites ≈ R$ 1.7k</div>
+            </div>
+            <div class="hotel-item">
+              <div class="hotel-city">🏖 Seminyak, Bali · 6 noites</div>
+              <div class="hotel-name">The Layar Private Villas</div>
+              <div class="hotel-desc">Villa privativa com piscina infinita exclusiva, staff 24h, garden tropical. Seminyak a pé. Seis noites de puro descanso, praias, sunset bars e restaurantes incríveis. Em abril, as noites na varanda são simplesmente perfeitas.</div>
+              <div class="hotel-price-tag">~R$ 1.700–2.300/noite → 6 noites ≈ R$ 12k</div>
+            </div>
+          </div>
+          <div class="exp-box">
+            <div class="exp-box-title">Passeios para L&amp;T</div>
+            <div class="activity-item"><div class="activity-icon">🌃</div><div class="activity-text"><strong>Gardens by the Bay ao anoitecer, Singapura</strong>Supertrees iluminados, show de luzes às 21h. A Singapura do futuro em toda a sua glória. Em abril, as flores tropicais nos domes estão em plena floração.</div></div>
+            <div class="activity-item"><div class="activity-icon">🍽</div><div class="activity-text"><strong>Hawker Centers gastronômicos, Singapura</strong>Maxwell Food Centre e Lau Pa Sat — patrimônios da UNESCO. Restaurante Michelin que custa R$ 20 (Hawker Chan). Uma das experiências gastronômicas mais democráticas e memoráveis da Ásia.</div></div>
+            <div class="activity-item"><div class="activity-icon">🎨</div><div class="activity-text"><strong>National Gallery Singapore</strong>A maior coleção de arte do Sudeste Asiático no prédio colonial mais impressionante de Singapura. Entrada livre para residentes (e barata para turistas). Câmara de óculos de Olafur Eliasson permanente.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌾</div><div class="activity-text"><strong>Cooking class com Ibu no Mandapa, Ubud</strong>Com a chef Ibu Made — receitas centenárias balinesas. Visita ao jardim de ervas, colheita dos ingredientes, bebek betutu (pato assado 8h em folhas de bananeira). Impossível de esquecer.</div></div>
+            <div class="activity-item"><div class="activity-icon">🤿</div><div class="activity-text"><strong>Mergulho no USAT Liberty Wreck, Amed</strong>Naufrágio da 2ª Guerra Mundial a 10–30m de profundidade, coberto de corais e habitado por centenas de espécies. Um dos 10 melhores mergulhos de wreck do mundo. Em abril, visibilidade de 25m+.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌋</div><div class="activity-text"><strong>Amanhecer no Monte Batur com café quente</strong>Trekking de 2h até o cume do vulcão ativo (1.717m). Café e ovo cozido no vapor vulcânico lá no topo, com vista de toda Bali e do Agung. Em abril, céu límpido garantido — sem nuvens.</div></div>
+            <div class="activity-item"><div class="activity-icon">🌅</div><div class="activity-text"><strong>Sunset em La Plancha, Seminyak</strong>Puffs coloridos na areia, DJ ao vivo, caipirinha de maracujá. O pôr do sol de Seminyak é famoso no mundo todo — e em abril, sem uma nuvem no horizonte, o show é completo.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /itinerary-grid -->
+</div>
+</div>
+
+<!-- ═══════════════════════════════════ HOTÉIS ═══════════════════════════════════ -->
+<div class="tab-section" id="tab-hoteis">
+<div class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Seleção para Luana &amp; Theo</div>
+      <div class="section-title">Hotéis <em>hidden gems</em><br>de luxo inteligente</div>
+    </div>
+    <div class="section-meta">Todos com<br>clima perfeito<br>em abril/maio</div>
+  </div>
+  <div class="card-grid">
+    <div class="info-card"><div class="info-emoji">♨️</div><div class="info-name">Gora Kadan Ryokan</div><div class="info-sub">🇯🇵 Hakone, Japão</div><div class="info-desc">O melhor ryokan do Japão. Onsen privativo, kaiseki de 12 tempos de primavera, vista do Fuji. Abril: pétalas de cerejeira caem no jardim de bambu enquanto vocês estão na banheira termal.</div></div>
+    <div class="info-card"><div class="info-emoji">🏯</div><div class="info-name">Roku Kyoto</div><div class="info-sub">🇯🇵 Quioto, Japão</div><div class="info-desc">LXR Hotels em Arashiyama. Onsen privativo, jardim japonês, sakura tardio garantido em abril. Difícil de reservar — comece 6 meses antes. Vale absolutamente cada esforço.</div></div>
+    <div class="info-card"><div class="info-emoji">🏗</div><div class="info-name">Park Hyatt Tokyo</div><div class="info-sub">🇯🇵 Tóquio, Japão</div><div class="info-desc">39º andar em Shinjuku. Lost in Translation aconteceu aqui. Vista do Fuji nas manhãs claras de abril. O bar panorâmico à noite é o mais belo de Tóquio.</div></div>
+    <div class="info-card"><div class="info-emoji">🌿</div><div class="info-name">COMO Uma Ubud</div><div class="info-sub">🇮🇩 Ubud, Bali</div><div class="info-desc">Villas na borda de penhasco sobre o vale do rio. Em abril (estação seca), a vegetação está exuberante e as manhãs sem chuva. Uma das fotos mais bonitas da viagem de vocês.</div></div>
+    <div class="info-card"><div class="info-emoji">🌲</div><div class="info-name">Mandapa Reserve</div><div class="info-sub">🇮🇩 Ubud, Bali</div><div class="info-desc">Ritz-Carlton Reserve — uma das 6 do mundo. Villa à beira do Rio Ayung. Experiências culturais imersivas incluídas. O mais elogiado em toda a Ásia pelos hóspedes casais.</div></div>
+    <div class="info-card"><div class="info-emoji">🌺</div><div class="info-name">Komaneka at Bisma</div><div class="info-sub">🇮🇩 Ubud, Bali</div><div class="info-desc">Villas suspensas sobre a ravina de Ubud. Menos famoso que COMO e Mandapa, preço mais acessível, qualidade igual. Hidden gem de Ubud — descoberto por poucos brasileiros.</div></div>
+    <div class="info-card"><div class="info-emoji">🏖</div><div class="info-name">Jeeva Beloam</div><div class="info-sub">🇮🇩 Lombok, Indonésia</div><div class="info-desc">A Maldivas da Indonésia. Tendas de luxo em praia deserta acessível só de barco. Coral intacto em frente. Em abril (estação seca de Lombok), perfeito. Preço surpreendentemente razoável.</div></div>
+    <div class="info-card"><div class="info-emoji">🦎</div><div class="info-name">Ayana Komodo Resort</div><div class="info-sub">🇮🇩 Labuan Bajo, Indonésia</div><div class="info-desc">Único resort sofisticado próximo ao arquipélago de Komodo. Bangalôs sobre o mar. Em abril (estação seca plena), visibilidade máxima e trilhas perfeitas para os dragões.</div></div>
+    <div class="info-card"><div class="info-emoji">🐠</div><div class="info-name">Papua Paradise</div><div class="info-sub">🇮🇩 Raja Ampat, Indonésia</div><div class="info-desc">Bangalôs sobre o recife mais biodiverso do planeta. All-inclusive. Em abril: melhor época absoluta — visibilidade 30m+, mar espelho, avistamento de mantas e tubarões-baleia.</div></div>
+    <div class="info-card"><div class="info-emoji">🏨</div><div class="info-name">Raffles Singapore</div><div class="info-sub">🇸🇬 Singapura</div><div class="info-desc">Desde 1887, o hotel mais icônico da Ásia. Apenas suítes. Singapore Sling original no Long Bar. Jardins coloniais imensos. Entrar pelo lobby é uma experiência em si.</div></div>
+    <div class="info-card"><div class="info-emoji">🌊</div><div class="info-name">Six Senses Yao Noi</div><div class="info-sub">🇹🇭 Koh Yao Noi, Tailândia</div><div class="info-desc">A ilha secreta entre Phuket e Krabi. Villa com piscina privativa e vista das pedras calcárias. Sustentabilidade real, spa extraordinário. Em abril, mar calmo e céu sem nuvens.</div></div>
+    <div class="info-card"><div class="info-emoji">🌴</div><div class="info-name">The Layar Villas</div><div class="info-sub">🇮🇩 Seminyak, Bali</div><div class="info-desc">Villa privativa com piscina exclusiva e staff 24h. Preço bem mais acessível que outros do mesmo nível. Em abril (estação seca), as noites ao ar livre na villa são simplesmente perfeitas.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════ GASTRONOMIA ═══════════════════════════════════ -->
+<div class="tab-section" id="tab-gastronomia">
+<div class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Para Luana &amp; Theo — Apaixonados por Comida</div>
+      <div class="section-title">As experiências<br>gastronômicas <em>mais memoráveis</em></div>
+    </div>
+  </div>
+  <div class="card-grid">
+    <div class="info-card"><div class="info-emoji">🍣</div><div class="info-name">Omakase íntimo, Tóquio</div><div class="info-sub">🇯🇵 Japão · Reserva obrigatória</div><div class="info-desc">12 tempos de sushi de primavera. Balcão para 8 pessoas frente ao chef. Tóquio tem mais estrelas Michelin que Paris — um omakase aqui é a melhor refeição da vida. Reserve com 60 dias de antecedência.</div></div>
+    <div class="info-card"><div class="info-emoji">🍱</div><div class="info-name">Kaiseki de primavera, Hakone</div><div class="info-sub">🇯🇵 Japão · Gora Kadan</div><div class="info-desc">12 tempos de ingredientes sazonais de abril: sansai (brotos de montanha), takenoko (bambu), sakura-ebi (camarão rosa). A haute cuisine japonesa em seu momento mais bonito do ano.</div></div>
+    <div class="info-card"><div class="info-emoji">🥟</div><div class="info-name">Dotonbori de madrugada, Osaka</div><div class="info-sub">🇯🇵 Japão · Gratuito</div><div class="info-desc">Takoyaki, kushikatsu, ramen às 2h da manhã, mochi no café da manhã. Osaka é a capital gastronômica do Japão — a cidade que vive para comer. Uma noite muda tudo.</div></div>
+    <div class="info-card"><div class="info-emoji">🍵</div><div class="info-name">Cerimônia do chá privativa</div><div class="info-sub">🇯🇵 Quioto · ~R$ 650 para dois</div><div class="info-desc">Casa de chá do século XVII em Higashiyama. Uma hora de contemplação total. Matcha batido à mão, wagashi de temporada (doces de primavera). Um dos rituais mais belos da humanidade.</div></div>
+    <div class="info-card"><div class="info-emoji">🌾</div><div class="info-name">Cooking class balinesa, Ubud</div><div class="info-sub">🇮🇩 Bali · Mandapa ou COMO</div><div class="info-desc">Visita ao mercado, jardim de ervas, colheita dos ingredientes e preparo do bebek betutu (pato assado 8h). Receitas de 300 anos. Uma aula de gastronomia que conecta com a alma de Bali.</div></div>
+    <div class="info-card"><div class="info-emoji">☕</div><div class="info-name">Café balinês ao amanhecer</div><div class="info-sub">🇮🇩 Bali · Experiência diária</div><div class="info-desc">Kopi Tubruk servido na beira do campo de arroz em terraceamento, às 6h da manhã, com névoa nas montanhas. O ritual que vocês vão querer repetir todos os dias de Ubud.</div></div>
+    <div class="info-card"><div class="info-emoji">🦀</div><div class="info-name">Frutos do mar em Jimbaran, Bali</div><div class="info-sub">🇮🇩 Bali · ~R$ 300 para dois</div><div class="info-desc">Lagosta, caranguejo, peixe fresco grelhado na praia, com os pés na areia e tochas acesas. Jimbaran ao entardecer é um dos jantares mais bonitos que existem. Em abril, brisa perfeita e céu estrelado.</div></div>
+    <div class="info-card"><div class="info-emoji">🍜</div><div class="info-name">Hawker Centers Michelin, Singapura</div><div class="info-sub">🇸🇬 Singapura · ~R$ 25/prato</div><div class="info-desc">Maxwell Food Centre: Hawker Chan (1 estrela Michelin, R$ 20 o prato). Chinatown Complex: char kway teow, chilli crab, laksa. Patrimônio Imaterial da UNESCO — e o mais democrático da gastronomia asiática.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════ CLIMA ═══════════════════════════════════ -->
+<div class="tab-section" id="tab-clima">
+<div class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Análise climática para L&amp;T</div>
+      <div class="section-title">19 Abr – 8 Mai 2027<br><em>por que esses destinos?</em></div>
+    </div>
+    <div class="section-meta">Só destinos<br>com clima<br>excepcional</div>
+  </div>
+
+  <div class="climate-table" style="margin-bottom:2rem;">
+    <div class="ct-row hdr">
+      <div class="ct-cell">Destino</div>
+      <div class="ct-cell">Clima Abr/Mai</div>
+      <div class="ct-cell">Temp.</div>
+      <div class="ct-cell">Chuva</div>
+      <div class="ct-cell">Mar/Trilhas</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇯🇵 Japão (Tóquio/Quioto/Hakone)</div>
+      <div class="ct-good">★ Melhor época</div>
+      <div class="ct-cell">18–24°C</div>
+      <div class="ct-good">Seco</div>
+      <div class="ct-good">Perfeito</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇮🇩 Bali (Ubud + Seminyak)</div>
+      <div class="ct-good">★ Início estação seca</div>
+      <div class="ct-cell">26–31°C</div>
+      <div class="ct-good">Mínima</div>
+      <div class="ct-good">Perfeito</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇮🇩 Lombok</div>
+      <div class="ct-good">★ Estação seca</div>
+      <div class="ct-cell">27–32°C</div>
+      <div class="ct-good">Seco</div>
+      <div class="ct-good">Perfeito</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇮🇩 Komodo / Labuan Bajo</div>
+      <div class="ct-good">★ Pico da estação seca</div>
+      <div class="ct-cell">28–33°C</div>
+      <div class="ct-good">Seco</div>
+      <div class="ct-good">Vis. 20m+</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇮🇩 Raja Ampat</div>
+      <div class="ct-good">★★ MELHOR ÉPOCA</div>
+      <div class="ct-cell">28–32°C</div>
+      <div class="ct-good">Seco</div>
+      <div class="ct-good">Vis. 30m+</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇸🇬 Singapura</div>
+      <div class="ct-good">★ Sempre bom</div>
+      <div class="ct-cell">29–33°C</div>
+      <div class="ct-ok">Chuvas curtas</div>
+      <div class="ct-good">Ótimo</div>
+    </div>
+    <div class="ct-row">
+      <div class="ct-dest">🇹🇭 Sul Tailândia (Koh Yao Noi)</div>
+      <div class="ct-ok">✓ Aceitável</div>
+      <div class="ct-cell">33–37°C</div>
+      <div class="ct-ok">Pré-monção</div>
+      <div class="ct-ok">Mar calmo</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1.5rem;">
+    <div style="font-size:.65rem;color:var(--rose);letter-spacing:.3em;text-transform:uppercase;margin-bottom:1rem;">✕ Destinos removidos por clima inadequado em Abr/Mai</div>
+    <div class="removed-card"><div class="removed-icon">❌</div><div class="removed-text"><strong>Maldivas — Monção sudoeste começa em maio</strong>Vocês retornam em 8/mai — exatamente quando a monção chega. Mar agitado, chuvas frequentes, visibilidade de mergulho cai para 5m. Não vale o risco para um roteiro de lua de mel.</div></div>
+    <div class="removed-card"><div class="removed-icon">❌</div><div class="removed-text"><strong>Sri Lanka — Monção sudoeste em maio</strong>A costa sul e as Maldivas são afetadas simultaneamente. Mesmo problema — risco real nos últimos dias da viagem.</div></div>
+    <div class="removed-card"><div class="removed-icon">❌</div><div class="removed-text"><strong>Norte da Tailândia (Chiang Mai) — Queimadas e fumaça</strong>Março a maio é temporada de queimadas agrícolas no norte da Tailândia. Fumaça densa que cobre Chiang Mai por semanas. Qualidade do ar horrível — incompatível com lua de mel.</div></div>
+    <div class="removed-card"><div class="removed-icon">❌</div><div class="removed-text"><strong>Norte do Vietnã (Hanói) — Calor e umidade extremos</strong>Abril em Hanói: 32–38°C com 85% de umidade. Opressivo para turismo intensivo. A cidade perde muito do seu charme nesta época.</div></div>
+    <div class="removed-card"><div class="removed-icon">❌</div><div class="removed-text"><strong>Sul do Vietnã (Ho Chi Minh) — Pré-monção quente</strong>Calor extremo e início das chuvas monçônicas em abril/maio. Não adequado para o ritmo de exploração que vocês querem.</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════ DICAS ═══════════════════════════════════ -->
+<div class="tab-section" id="tab-dicas">
+<div class="section">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Dicas personalizadas para L&amp;T</div>
+      <div class="section-title">O que muda<br>a <em>experiência</em></div>
+    </div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-icon">✈️</div><div class="tip-title">Reserve passagens já — abril é época alta no Japão</div><div class="tip-text">Abril é temporada de sakura — o Japão recebe 10 milhões de turistas neste mês. GRU→TYO via Emirates ou LATAM: reserve com 5–6 meses de antecedência. Economy R$ 4–6k/pessoa, Business R$ 7–10k/pessoa.</div></div>
+    <div class="tip-card"><div class="tip-icon">🏨</div><div class="tip-title">Roku Kyoto e Gora Kadan: reserve AGORA</div><div class="tip-text">Os dois hotéis mais disputados da lista. Em abril de 2027, a disponibilidade já estará comprometida. Reserve assim que definir o roteiro — cancelamento gratuito até 30 dias antes na maioria dos casos.</div></div>
+    <div class="tip-card"><div class="tip-icon">🌸</div><div class="tip-title">Sakura: chegam em 19/04 — o timing é ótimo</div><div class="tip-text">O pico do sakura em Tóquio é ~28 mar. Em 19/04, Tóquio já acabou, mas Quioto montanhas e Hakone ainda têm florada tardia. Muito menos turistas que o pico — preços de hotel mais baixos e filas menores nos atrações.</div></div>
+    <div class="tip-card"><div class="tip-icon">💳</div><div class="tip-title">Nubank ou C6 — sem IOF e sem taxa de câmbio</div><div class="tip-text">Em 20 dias na Ásia com este orçamento, a diferença de 6% em IOF representa R$ 900–1.500 de economia. Use o cartão internacional em tudo — até para pagamentos mínimos no Japão (muitos lugares aceitam).</div></div>
+    <div class="tip-card"><div class="tip-icon">📱</div><div class="tip-title">eSIM Airalo — plano regional Ásia</div><div class="tip-text">~R$ 180 para 20 dias de dados ilimitados em toda a Ásia. Configure antes de sair do Brasil. No Japão, Bali e Singapura, funciona perfeitamente. Infinitamente melhor que roaming.</div></div>
+    <div class="tip-card"><div class="tip-icon">🎒</div><div class="tip-title">Takkyubin no Japão — mandem a mala à frente</div><div class="tip-text">O serviço de entrega de bagagem entre cidades japonesas custa R$ 80–120 por mala. Mandem a mala grande do hotel em Tóquio para Hakone/Quioto com 1 dia de antecedência. Viagem livre com mochila pequena.</div></div>
+    <div class="tip-card"><div class="tip-icon">🍽</div><div class="tip-title">Reserve restaurantes de destino agora</div><div class="tip-text">Omakase em Tóquio: plataformas Tableall ou Omakase.jp — reserva 60 dias antes. Kaiseki no Gora Kadan: incluso na hospedagem (reserve o hotel já). Aula culinária no Mandapa: via concierge do hotel ao confirmar reserva.</div></div>
+    <div class="tip-card"><div class="tip-icon">🌅</div><div class="tip-title">Acorde cedo — os melhores momentos são às 5h30</div><div class="tip-text">Arashiyama, Fushimi Inari, Nusa Penida, Tegallalang, Komodo dragons — todos melhores no amanhecer, sem turistas. Durmam cedo no primeiro dia de cada cidade e acordem antes do sol. Promessa: não vão se arrepender.</div></div>
+    <div class="tip-card"><div class="tip-icon">📸</div><div class="tip-title">Fotógrafo local — 2h que mudam o álbum</div><div class="tip-text">Em Tóquio, Ubud e Raja Ampat há fotógrafos especializados em casais que conhecem os ângulos perfeitos (R$ 500–900 por sessão). As fotos da lua de mel são para o resto da vida — vale o investimento.</div></div>
+    <div class="tip-card"><div class="tip-icon">🤿</div><div class="tip-title">Raja Ampat: levem equipamento de snorkel</div><div class="tip-text">O equipamento dos resorts é básico. Máscaras de boa qualidade fazem diferença enorme na experiência. Traga ou compre no Shopee antes. Para mergulho, certifique-se que ambos têm PADI Open Water — se não, façam o curso antes da viagem.</div></div>
+    <div class="tip-card"><div class="tip-icon">🇧🇷</div><div class="tip-title">Seguro viagem — obrigatório para Raja Ampat</div><div class="tip-text">Raja Ampat fica no extremo leste da Indonésia — evacuação médica custa R$ 50–100k. Um seguro de qualidade custa R$ 700–1.000 por pessoa para 20 dias. Não é opcional neste roteiro.</div></div>
+    <div class="tip-card"><div class="tip-icon">💑</div><div class="tip-title">Peçam "honeymoon package" em todos os hotéis</div><div class="tip-text">Mencionem que é lua de mel ao reservar e ao fazer check-in. Na Ásia, isso quase sempre resulta em upgrade de quarto, pétalas de rosa na cama, amenidades especiais e atenção extra da equipe — sem custo adicional.</div></div>
+  </div>
+</div>
+</div>
+
+</main>
+
+<footer>
+  <div class="footer-names">Luana <span class="heart">♥</span> Theo</div>
+  <div class="footer-text">
+    19 de Abril — 8 de Maio de 2027 &nbsp;·&nbsp; 20 dias &nbsp;·&nbsp; São Paulo Guarulhos<br>
+    Apenas destinos com clima perfeito em abril/maio &nbsp;·&nbsp; Luxo com custo-benefício<br>
+    <em style="color:var(--gold)">Que a primeira aventura de vocês como casal seja inesquecível ✦</em>
+  </div>
+</footer>
+
+<script>
+function showTab(name,btn){
+  document.querySelectorAll('.tab-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  document.querySelector('nav').scrollIntoView({behavior:'smooth'});
+}
+function toggleExpand(btn){
+  const content=btn.closest('.itinerary-card').querySelector('.expanded-content');
+  content.classList.toggle('open');
+  btn.textContent=content.classList.contains('open')?'Recolher ↑':'Ver hotéis, passeios e clima detalhado ↓';
+}
+</script>
+</body>
+</html>
